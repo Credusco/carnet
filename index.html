@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Carnet du commerçant</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7f4;
+      --surface: #fff;
+      --surface-soft: #edf3ee;
+      --text: #18251e;
+      --muted: #64736a;
+      --line: #dce5de;
+      --green: #176b45;
+      --green-dark: #105437;
+      --green-soft: #e4f2e9;
+      --red: #b43e38;
+      --red-soft: #fff0ee;
+      --shadow: 0 8px 24px rgba(27, 54, 37, .06);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111a15;
+      --surface: #1b2820;
+      --surface-soft: #24352a;
+      --text: #edf5ef;
+      --muted: #b2c2b7;
+      --line: #33483a;
+      --green: #73d49a;
+      --green-dark: #183c27;
+      --green-soft: #244330;
+      --red: #ffaaa2;
+      --red-soft: #482925;
+      --shadow: 0 8px 24px rgba(0, 0, 0, .18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(100% - 28px, 760px); margin: 0 auto; padding: 22px 0 48px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px;
+      background: var(--green); color: var(--bg); font-size: 25px; font-weight: 800;
+    }
+    h1 { margin: 0; font-size: clamp(20px, 5vw, 26px); line-height: 1.15; }
+    .subhead { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .theme-btn, .icon-btn {
+      min-width: 46px; min-height: 46px; border: 1px solid var(--line); border-radius: 14px;
+      color: var(--text); background: var(--surface); font-size: 20px;
+    }
+    .banner {
+      display: none; margin: 0 0 16px; padding: 13px 15px; border-radius: 14px;
+      color: var(--red); background: var(--red-soft); font-weight: 650;
+    }
+    .banner.show { display: block; }
+    .balance {
+      padding: 22px; border-radius: 22px; color: #fff;
+      background: linear-gradient(135deg, #176b45, #114a32); box-shadow: var(--shadow);
+    }
+    .balance .label { font-size: 15px; opacity: .9; }
+    .balance-value { margin: 8px 0 4px; font-size: clamp(30px, 8vw, 42px); font-weight: 800; letter-spacing: -.03em; }
+    .balance-note { font-size: 13px; opacity: .82; }
+    section { margin-top: 22px; }
+    .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+    h2 { margin: 0; font-size: 19px; }
+    .hint { margin: 0; color: var(--muted); font-size: 13px; }
+    .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .action {
+      display: flex; align-items: center; gap: 11px; min-height: 76px; padding: 14px;
+      text-align: left; color: var(--text); background: var(--surface); border: 1px solid var(--line);
+      border-radius: 17px; box-shadow: var(--shadow); font-size: 16px; font-weight: 700;
+    }
+    .action:active, button:active { transform: scale(.99); }
+    .action .emoji { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 13px; background: var(--green-soft); font-size: 21px; }
+    .card { padding: 18px; border: 1px solid var(--line); border-radius: 19px; background: var(--surface); box-shadow: var(--shadow); }
+    .week-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .metric { padding: 14px; background: var(--surface-soft); border-radius: 14px; }
+    .metric-label { display: block; color: var(--muted); font-size: 13px; }
+    .metric-value { display: block; margin-top: 5px; font-size: 20px; font-weight: 750; overflow-wrap: anywhere; }
+    .progress { height: 9px; margin: 16px 0 7px; overflow: hidden; background: var(--surface-soft); border-radius: 99px; }
+    .progress span { display: block; height: 100%; width: 0; background: var(--green); border-radius: inherit; transition: width .2s ease; }
+    .report-btn, .submit-btn {
+      display: block; width: 100%; min-height: 52px; margin-top: 14px; border: 0; border-radius: 14px;
+      color: #fff; background: #176b45; font-weight: 750;
+    }
+    [data-theme="dark"] .report-btn, [data-theme="dark"] .submit-btn { color: #102318; background: var(--green); }
+    .empty { padding: 20px 10px; text-align: center; color: var(--muted); }
+    .entry { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .entry:last-child { padding-bottom: 0; border-bottom: 0; }
+    .entry-info { min-width: 0; }
+    .entry-title { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+    .entry-meta { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .entry-right { display: flex; align-items: center; gap: 9px; text-align: right; }
+    .entry-amount { white-space: nowrap; font-size: 14px; font-weight: 750; }
+    .delete-btn { min-width: 42px; min-height: 42px; border: 1px solid var(--line); border-radius: 12px; color: var(--red); background: transparent; font-size: 18px; }
+    dialog { width: min(100% - 28px, 460px); max-height: 90vh; padding: 0; overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 20px 70px rgba(0,0,0,.25); }
+    dialog::backdrop { background: rgba(8, 18, 12, .55); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 17px 18px; border-bottom: 1px solid var(--line); }
+    .dialog-head h2 { font-size: 19px; }
+    .dialog-body { padding: 18px; }
+    label { display: block; margin: 0 0 7px; font-weight: 650; }
+    .field { margin-bottom: 16px; }
+    input, select {
+      width: 100%; min-height: 50px; padding: 11px 13px; color: var(--text); background: var(--bg);
+      border: 1px solid var(--line); border-radius: 12px;
+    }
+    input:focus, select:focus, button:focus-visible { outline: 3px solid color-mix(in srgb, var(--green) 42%, transparent); outline-offset: 2px; }
+    .money-input { display: flex; }
+    .money-input input { min-width: 0; border-radius: 12px 0 0 12px; }
+    .money-input span { display: grid; place-items: center; padding: 0 12px; background: var(--surface-soft); border: 1px solid var(--line); border-left: 0; border-radius: 0 12px 12px 0; color: var(--muted); font-weight: 700; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (min-width: 560px) {
+      .wrap { padding-top: 34px; }
+      .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .action { flex-direction: column; align-items: flex-start; min-height: 120px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">C</div>
+        <div>
+          <h1>Carnet du commerçant</h1>
+          <p class="subhead">Vos comptes, simplement.</p>
+        </div>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Passer en mode sombre">☾</button>
+    </header>
+
+    <div class="banner" id="storageNotice" role="alert"></div>
+    <section class="balance" aria-live="polite">
+      <div class="label">Argent gardé aujourd’hui</div>
+      <div class="balance-value" id="todayBalance">0 FCFA</div>
+      <div class="balance-note">Ventes payées + remboursements − dépenses</div>
+    </section>
+
+    <section aria-labelledby="actionsTitle">
+      <div class="section-title"><h2 id="actionsTitle">Nouvelle saisie</h2></div>
+      <div class="actions">
+        <button class="action" type="button" data-form="sale"><span class="emoji" aria-hidden="true">🛍️</span><span>Vente</span></button>
+        <button class="action" type="button" data-form="expense"><span class="emoji" aria-hidden="true">🧾</span><span>Dépense</span></button>
+        <button class="action" type="button" data-form="debt"><span class="emoji" aria-hidden="true">🤝</span><span>Dette</span></button>
+        <button class="action" type="button" data-form="repayment"><span class="emoji" aria-hidden="true">↩️</span><span>Remboursement</span></button>
+      </div>
+    </section>
+
+    <section aria-labelledby="weekTitle">
+      <div class="section-title"><h2 id="weekTitle">Les 7 derniers jours</h2><p class="hint">Aujourd’hui compris</p></div>
+      <div class="card">
+        <div class="week-grid">
+          <div class="metric"><span class="metric-label">Argent reçu</span><strong class="metric-value" id="weekReceived">0 FCFA</strong></div>
+          <div class="metric"><span class="metric-label">Dépenses</span><strong class="metric-value" id="weekExpenses">0 FCFA</strong></div>
+        </div>
+        <div class="progress" role="progressbar" id="mobileProgress" aria-label="Part reçue par mobile money" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="mobileBar"></span></div>
+        <p class="hint" id="mobileShare">Mobile money : 0 % de l’argent reçu</p>
+        <button class="report-btn" id="copyReport" type="button">Copier le rapport</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="recentTitle">
+      <div class="section-title"><h2 id="recentTitle">Dernières saisies</h2><p class="hint">15 au maximum</p></div>
+      <div class="card" id="entries"><div class="empty">Aucune saisie pour le moment.</div></div>
+    </section>
+  </main>
+
+  <dialog id="entryDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-head">
+      <h2 id="dialogTitle">Nouvelle saisie</h2>
+      <button class="icon-btn" id="closeDialog" type="button" aria-label="Fermer">×</button>
+    </div>
+    <form class="dialog-body" id="entryForm">
+      <div id="dynamicFields"></div>
+      <button class="submit-btn" type="submit">Enregistrer</button>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "carnet-commercant-v1";
+      const THEME_KEY = "carnet-commercant-theme";
+      const titles = { sale: "Enregistrer une vente", expense: "Enregistrer une dépense", debt: "Enregistrer une dette", repayment: "Remboursement d’une dette" };
+      const labels = { sale: "Vente", expense: "Dépense", debt: "Dette", repayment: "Remboursement" };
+      const paymentLabels = { cash: "Espèces", mobile: "Mobile money" };
+      const byId = (id) => document.getElementById(id);
+      const dialog = byId("entryDialog");
+      const form = byId("entryForm");
+      const fields = byId("dynamicFields");
+      let activeType = "";
+      let entries = loadEntries();
+
+      function todayKey(date = new Date()) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      }
+      function money(amount) {
+        return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(amount)} FCFA`;
+      }
+      function loadEntries() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return [];
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed) || parsed.some((item) => !item || typeof item.id !== "string" || !Number.isFinite(item.amount) || typeof item.date !== "string")) {
+            throw new Error("Données invalides");
+          }
+          return parsed;
+        } catch {
+          showStorageError("Les données n’ont pas pu être lues. Vérifiez le stockage de votre navigateur avant de continuer.");
+          return [];
+        }
+      }
+      function saveEntries(next) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          hideStorageError();
+          return true;
+        } catch {
+          showStorageError("Sauvegarde impossible. Libérez de l’espace ou autorisez le stockage du navigateur, puis réessayez.");
+          return false;
+        }
+      }
+      function showStorageError(message) {
+        const notice = byId("storageNotice");
+        notice.textContent = message;
+        notice.classList.add("show");
+      }
+      function hideStorageError() {
+        byId("storageNotice").classList.remove("show");
+      }
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      }
+      function recentDays() {
+        const days = new Set();
+        const now = new Date();
+        for (let offset = 0; offset < 7; offset += 1) {
+          const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+          days.add(todayKey(date));
+        }
+        return days;
+      }
+      function isReceived(item) {
+        return item.type === "sale" || item.type === "repayment";
+      }
+      function refresh() {
+        const today = todayKey();
+        const todayTotal = entries.reduce((sum, item) => {
+          if (item.date !== today) return sum;
+          if (isReceived(item)) return sum + item.amount;
+          if (item.type === "expense") return sum - item.amount;
+          return sum;
+        }, 0);
+        byId("todayBalance").textContent = money(todayTotal);
+
+        const days = recentDays();
+        const weekItems = entries.filter((item) => days.has(item.date));
+        const received = weekItems.reduce((sum, item) => sum + (isReceived(item) ? item.amount : 0), 0);
+        const mobile = weekItems.reduce((sum, item) => sum + (isReceived(item) && item.payment === "mobile" ? item.amount : 0), 0);
+        const expenses = weekItems.reduce((sum, item) => sum + (item.type === "expense" ? item.amount : 0), 0);
+        const percent = received ? Math.round((mobile / received) * 100) : 0;
+        byId("weekReceived").textContent = money(received);
+        byId("weekExpenses").textContent = money(expenses);
+        byId("mobileShare").textContent = `Mobile money : ${percent} % de l’argent reçu (${money(mobile)})`;
+        byId("mobileBar").style.width = `${percent}%`;
+        byId("mobileProgress").setAttribute("aria-valuenow", String(percent));
+        renderEntries();
+      }
+      function renderEntries() {
+        const recent = [...entries].sort((a, b) => b.createdAt - a.createdAt).slice(0, 15);
+        if (!recent.length) {
+          byId("entries").innerHTML = '<div class="empty">Aucune saisie pour le moment.</div>';
+          return;
+        }
+        byId("entries").innerHTML = recent.map((item) => {
+          let detail = item.date;
+          if (item.type === "sale") detail += ` · ${item.payment === "mobile" ? paymentLabels.mobile : paymentLabels.cash}${item.note ? ` · ${escapeHtml(item.note)}` : ""}`;
+          if (item.type === "expense") detail += ` · ${item.payment === "mobile" ? paymentLabels.mobile : paymentLabels.cash}${item.note ? ` · ${escapeHtml(item.note)}` : ""}`;
+          if (item.type === "debt") detail += ` · ${escapeHtml(item.customer)}${item.note ? ` · ${escapeHtml(item.note)}` : ""}`;
+          if (item.type === "repayment") {
+            const debt = entries.find((candidate) => candidate.id === item.debtId);
+            detail += ` · ${debt ? escapeHtml(debt.customer) : "Dette"} · ${item.payment === "mobile" ? paymentLabels.mobile : paymentLabels.cash}`;
+          }
+          const prefix = item.type === "expense" || item.type === "debt" ? "− " : "+ ";
+          return `<div class="entry"><div class="entry-info"><p class="entry-title">${escapeHtml(labels[item.type] || "Saisie")}</p><p class="entry-meta">${detail}</p></div><div class="entry-right"><span class="entry-amount">${prefix}${money(item.amount)}</span><button class="delete-btn" type="button" data-delete="${escapeHtml(item.id)}" aria-label="Supprimer ${escapeHtml(labels[item.type] || "la saisie")} du ${escapeHtml(item.date)}">🗑</button></div></div>`;
+        }).join("");
+      }
+      function debtBalance(debt) {
+        return debt.amount - entries.reduce((sum, item) => sum + (item.type === "repayment" && item.debtId === debt.id ? item.amount : 0), 0);
+      }
+      function fieldMarkup(label, id, type = "text", required = false, extra = "") {
+        return `<div class="field"><label for="${id}">${label}${required ? " *" : ""}</label>${type === "amount"
+          ? `<div class="money-input"><input id="${id}" name="${id}" type="number" inputmode="numeric" min="1" step="1" required><span>FCFA</span></div>`
+          : `<input id="${id}" name="${id}" type="${type}" ${required ? "required" : ""} ${extra}>`}</div>`;
+      }
+      function paymentField() {
+        return '<div class="field"><label for="payment">Mode de paiement *</label><select id="payment" name="payment" required><option value="cash">Espèces</option><option value="mobile">Mobile money</option></select></div>';
+      }
+      function openForm(type) {
+        activeType = type;
+        byId("dialogTitle").textContent = titles[type];
+        let markup = "";
+        if (type === "sale") markup = fieldMarkup("Montant", "amount", "amount", true) + fieldMarkup("Article (facultatif)", "note") + paymentField();
+        if (type === "expense") markup = fieldMarkup("Montant", "amount", "amount", true) + fieldMarkup("Motif (facultatif)", "note") + paymentField();
+        if (type === "debt") markup = fieldMarkup("Nom du client", "customer", "text", true) + fieldMarkup("Montant", "amount", "amount", true) + fieldMarkup("Motif (facultatif)", "note");
+        if (type === "repayment") {
+          const debts = entries.filter((item) => item.type === "debt" && debtBalance(item) > 0);
+          if (!debts.length) {
+            showStorageError("Aucune dette à rembourser pour le moment.");
+            window.setTimeout(hideStorageError, 4000);
+            return;
+          }
+          const options = debts.map((debt) => `<option value="${escapeHtml(debt.id)}">${escapeHtml(debt.customer)} — reste ${money(debtBalance(debt))}</option>`).join("");
+          markup = `<div class="field"><label for="debtId">Dette à rembourser *</label><select id="debtId" name="debtId" required>${options}</select></div>` + fieldMarkup("Montant remboursé", "amount", "amount", true) + paymentField();
+        }
+        fields.innerHTML = markup;
+        const debtSelect = byId("debtId");
+        if (debtSelect) debtSelect.addEventListener("change", updateRepaymentLimit);
+        dialog.showModal();
+        const first = fields.querySelector("input, select");
+        if (first) first.focus();
+      }
+      function updateRepaymentLimit() {
+        const select = byId("debtId");
+        const amountInput = byId("amount");
+        if (!select || !amountInput) return;
+        const debt = entries.find((item) => item.id === select.value);
+        if (!debt) return;
+        amountInput.max = String(debtBalance(debt));
+        amountInput.setAttribute("aria-describedby", "repaymentHelp");
+        if (!byId("repaymentHelp")) {
+          const help = document.createElement("small");
+          help.id = "repaymentHelp";
+          help.className = "hint";
+          help.textContent = `Reste à payer : ${money(debtBalance(debt))}`;
+          amountInput.closest(".field").append(help);
+        } else {
+          byId("repaymentHelp").textContent = `Reste à payer : ${money(debtBalance(debt))}`;
+        }
+      }
+      function addEntry(item) {
+        const next = [item, ...entries];
+        if (!saveEntries(next)) return false;
+        entries = next;
+        refresh();
+        return true;
+      }
+      function reportText() {
+        const days = recentDays();
+        const weekItems = entries.filter((item) => days.has(item.date));
+        const received = weekItems.reduce((sum, item) => sum + (isReceived(item) ? item.amount : 0), 0);
+        const mobile = weekItems.reduce((sum, item) => sum + (isReceived(item) && item.payment === "mobile" ? item.amount : 0), 0);
+        const expenses = weekItems.reduce((sum, item) => sum + (item.type === "expense" ? item.amount : 0), 0);
+        const debts = entries.filter((item) => item.type === "debt" && debtBalance(item) > 0);
+        const debtTotal = debts.reduce((sum, item) => sum + debtBalance(item), 0);
+        return [
+          "Carnet du commerçant",
+          `Aujourd’hui (${todayKey()}) : ${byId("todayBalance").textContent} gardés`,
+          "Résumé des 7 derniers jours :",
+          `- Argent reçu : ${money(received)}`,
+          `- Reçu par mobile money : ${money(mobile)} (${received ? Math.round((mobile / received) * 100) : 0} %)`,
+          `- Dépenses : ${money(expenses)}`,
+          `- Dettes encore à payer : ${money(debtTotal)} (${debts.length})`
+        ].join("\n");
+      }
+      async function copyReport() {
+        const text = reportText();
+        try {
+          await navigator.clipboard.writeText(text);
+          byId("copyReport").textContent = "Rapport copié !";
+          window.setTimeout(() => { byId("copyReport").textContent = "Copier le rapport"; }, 2200);
+        } catch {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.append(textarea);
+          textarea.select();
+          const copied = document.execCommand("copy");
+          textarea.remove();
+          if (copied) {
+            byId("copyReport").textContent = "Rapport copié !";
+            window.setTimeout(() => { byId("copyReport").textContent = "Copier le rapport"; }, 2200);
+          } else {
+            showStorageError("Le rapport n’a pas pu être copié. Essayez depuis un navigateur autorisé à copier du texte.");
+          }
+        }
+      }
+      function setTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        byId("themeToggle").textContent = theme === "dark" ? "☀" : "☾";
+        byId("themeToggle").setAttribute("aria-label", theme === "dark" ? "Passer en mode clair" : "Passer en mode sombre");
+        try { localStorage.setItem(THEME_KEY, theme); } catch { /* Le thème reste actif jusqu’à la fermeture de la page. */ }
+      }
+
+      document.querySelectorAll("[data-form]").forEach((button) => button.addEventListener("click", () => openForm(button.dataset.form)));
+      byId("closeDialog").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const amount = Number(data.get("amount"));
+        if (!Number.isSafeInteger(amount) || amount <= 0) {
+          byId("amount").setCustomValidity("Entrez un montant entier supérieur à zéro.");
+          byId("amount").reportValidity();
+          byId("amount").setCustomValidity("");
+          return;
+        }
+        const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`, type: activeType, amount, date: todayKey(), createdAt: Date.now() };
+        if (activeType === "sale" || activeType === "expense") {
+          item.payment = data.get("payment");
+          item.note = String(data.get("note") || "").trim();
+        } else if (activeType === "debt") {
+          item.customer = String(data.get("customer") || "").trim();
+          item.note = String(data.get("note") || "").trim();
+          if (!item.customer) { byId("customer").focus(); return; }
+        } else if (activeType === "repayment") {
+          item.debtId = String(data.get("debtId") || "");
+          item.payment = data.get("payment");
+          const debt = entries.find((candidate) => candidate.id === item.debtId && candidate.type === "debt");
+          if (!debt || amount > debtBalance(debt)) {
+            byId("amount").setCustomValidity("Le montant dépasse le reste à payer.");
+            byId("amount").reportValidity();
+            byId("amount").setCustomValidity("");
+            return;
+          }
+        }
+        if (addEntry(item)) dialog.close();
+      });
+      byId("entries").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-delete]");
+        if (!button) return;
+        const item = entries.find((entry) => entry.id === button.dataset.delete);
+        if (!item || !window.confirm(`Supprimer cette saisie de ${money(item.amount)} ? Cette action est définitive.`)) return;
+        const next = entries.filter((entry) => entry.id !== item.id);
+        if (saveEntries(next)) { entries = next; refresh(); }
+      });
+      byId("copyReport").addEventListener("click", copyReport);
+      byId("themeToggle").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+      let initialTheme = "light";
+      try { initialTheme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"; } catch { /* Le mode clair reste disponible. */ }
+      document.documentElement.dataset.theme = initialTheme;
+      byId("themeToggle").textContent = initialTheme === "dark" ? "☀" : "☾";
+      byId("themeToggle").setAttribute("aria-label", initialTheme === "dark" ? "Passer en mode clair" : "Passer en mode sombre");
+      refresh();
+    })();
+  </script>
+</body>
+</html>
