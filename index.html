@@ -293,7 +293,7 @@
             const debt = entries.find((candidate) => candidate.id === item.debtId);
             detail += ` · ${debt ? escapeHtml(debt.customer) : "Dette"} · ${item.payment === "mobile" ? paymentLabels.mobile : paymentLabels.cash}`;
           }
-          const prefix = item.type === "expense" || item.type === "debt" ? "− " : "+ ";
+          const prefix = item.type === "expense" ? "− " : item.type === "debt" ? "" : "+ ";
           return `<div class="entry"><div class="entry-info"><p class="entry-title">${escapeHtml(labels[item.type] || "Saisie")}</p><p class="entry-meta">${detail}</p></div><div class="entry-right"><span class="entry-amount">${prefix}${money(item.amount)}</span><button class="delete-btn" type="button" data-delete="${escapeHtml(item.id)}" aria-label="Supprimer ${escapeHtml(labels[item.type] || "la saisie")} du ${escapeHtml(item.date)}">🗑</button></div></div>`;
         }).join("");
       }
